@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>符文对战</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <div id="start-screen" class="screen">
+      <h1 class="game-title">⚔️ 符文对战 ⚔️</h1>
+      <p class="subtitle">连接同类型符文，释放强大技能！</p>
+      <div class="start-content">
+        <div class="rune-preview">
+          <div class="preview-rune fire">🔥<span>火焰</span></div>
+          <div class="preview-rune water">💧<span>流水</span></div>
+          <div class="preview-rune earth">🌍<span>大地</span></div>
+          <div class="preview-rune wind">🍃<span>疾风</span></div>
+          <div class="preview-rune thunder">⚡<span>雷电</span></div>
+          <div class="preview-rune light">✨<span>圣光</span></div>
+          <div class="preview-rune dark">🌑<span>暗影</span></div>
+        </div>
+        <div class="rules-box">
+          <h3>🎮 游戏规则</h3>
+          <ul>
+            <li>拖拽连接 3 个以上相邻的同类型符文</li>
+            <li>🔥 火焰 / ⚡雷电 / 🌑暗影 → 造成伤害</li>
+            <li>💧 流水 / ✨圣光 → 恢复生命</li>
+            <li>🌍 大地 → 获得护盾</li>
+            <li>🍃 疾风 → 恢复能量</li>
+            <li>连接越多，效果越强！4个完美，5个连击！</li>
+          </ul>
+        </div>
+        <input type="text" id="player-name" placeholder="输入你的名字" maxlength="10" value="勇者">
+        <button id="start-btn" class="btn-primary">开始冒险</button>
+      </div>
+    </div>
+
+    <div id="game-screen" class="screen hidden">
+      <div id="top-bar">
+        <div id="level-info">
+          <span class="level-badge">关卡 <span id="current-level">1</span>/<span id="max-level">5</span></span>
+          <span id="level-name">新手试炼</span>
+        </div>
+        <div id="game-controls">
+          <button id="pause-btn" class="btn-icon" title="暂停">⏸️</button>
+          <button id="restart-btn" class="btn-icon" title="重新开局">🔄</button>
+        </div>
+      </div>
+
+      <div id="battle-area">
+        <div id="enemy-area">
+          <div class="character-card enemy-card">
+            <div class="character-avatar enemy-avatar">👹</div>
+            <div class="character-info">
+              <div class="character-name" id="enemy-name">史莱姆</div>
+              <div class="stat-bar">
+                <div class="stat-label">❤️ HP</div>
+                <div class="bar-container">
+                <div class="bar hp-bar enemy-hp" id="enemy-hp-bar"></div>
+                </div>
+                <div class="stat-value"><span id="enemy-hp">60</span>/<span id="enemy-max-hp">60</span></div>
+              </div>
+              <div class="character-shield" id="enemy-shield-wrap">
+                <span>🛡️</span><span id="enemy-shield">0</span>
+              </div>
+              <div class="character-attack">⚔️ <span id="enemy-attack">6</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="turn-indicator">
+          <div class="turn-badge player-turn" id="turn-badge">你的回合</div>
+          <div class="turn-count" id="turn-count">回合 1</div>
+        </div>
+
+        <div id="rune-grid-wrapper">
+          <canvas id="rune-canvas"></canvas>
+          <div id="connection-preview"></div>
+          <div id="effects-layer"></div>
+        </div>
+
+        <div id="player-area">
+          <div class="character-card player-card">
+            <div class="character-avatar player-avatar">🧙</div>
+            <div class="character-info">
+              <div class="character-name" id="player-name-display">勇者</div>
+              <div class="stat-bar">
+                <div class="stat-label">❤️ HP</div>
+                <div class="bar-container">
+                <div class="bar hp-bar player-hp" id="player-hp-bar"></div>
+                </div>
+                <div class="stat-value"><span id="player-hp">100</span>/<span id="player-max-hp">100</span></div>
+              </div>
+              <div class="stat-bar">
+                <div class="stat-label">⚡ 能量</div>
+                <div class="bar-container">
+                <div class="bar energy-bar" id="player-energy-bar"></div>
+                </div>
+                <div class="stat-value"><span id="player-energy">30</span>/<span id="player-max-energy">100</span></div>
+              </div>
+              <div class="character-shield" id="player-shield-wrap">
+                <span>🛡️</span><span id="player-shield">0</span>
+              </div>
+            </div>
+          </div>
+          <button id="end-turn-btn" class="btn-action">结束回合</button>
+        </div>
+      </div>
+
+      <div id="battle-log">
+        <div class="log-title">📜 战斗日志</div>
+        <div id="log-content"></div>
+      </div>
+    </div>
+
+    <div id="pause-modal" class="modal hidden">
+      <div class="modal-content">
+        <h2>⏸️ 游戏暂停</h2>
+        <button id="resume-btn" class="btn-primary">继续游戏</button>
+        <button id="quit-btn" class="btn-secondary">返回主菜单</button>
+      </div>
+    </div>
+
+    <div id="victory-modal" class="modal hidden">
+      <div class="modal-content victory">
+        <h2>🎉 胜利！</h2>
+        <p id="victory-message">你击败了敌人！</p>
+        <div id="unlocked-runes"></div>
+        <button id="next-level-btn" class="btn-primary">下一关</button>
+        <button id="victory-restart-btn" class="btn-secondary">重新开局</button>
+      </div>
+    </div>
+
+    <div id="defeat-modal" class="modal hidden">
+      <div class="modal-content defeat">
+        <h2>💀 战败</h2>
+        <p>不要灰心，再试一次吧！</p>
+        <button id="defeat-restart-btn" class="btn-primary">重新挑战</button>
+      </div>
+    </div>
+
+    <div id="complete-modal" class="modal hidden">
+      <div class="modal-content complete">
+        <h2>🏆 全部通关！</h2>
+        <p>你是真正的符文大师！</p>
+        <button id="complete-restart-btn" class="btn-primary">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
